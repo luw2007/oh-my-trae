@@ -21,7 +21,7 @@ Use this when you want parallel external perspectives without launching tmux tea
 
 - **Codex CLI**: `npm install -g @openai/codex` (or `@openai/codex`)
 - **Gemini CLI**: `npm install -g @google/gemini-cli`
-- `omc ask` command available
+- `omt ask` command available
 - If either CLI is unavailable, continue with whichever provider is available and note the limitation
 
 ## How It Works
@@ -32,8 +32,8 @@ Use this when you want parallel external perspectives without launching tmux tea
    - Gemini prompt (UX/design/docs/alternatives)
 
 2. Claude runs via CLI (skill nesting not supported):
-   - `omc ask codex "<codex prompt>"`
-   - `omc ask gemini "<gemini prompt>"`
+   - `omt ask codex "<codex prompt>"`
+   - `omt ask gemini "<gemini prompt>"`
 
 3. Artifacts are written under `.omt/artifacts/ask/`
 
@@ -58,8 +58,8 @@ Split the user request into:
 Run both advisors:
 
 ```bash
-omc ask codex "<codex prompt>"
-omc ask gemini "<gemini prompt>"
+omt ask codex "<codex prompt>"
+omt ask gemini "<gemini prompt>"
 ```
 
 ### 3. Collect artifacts

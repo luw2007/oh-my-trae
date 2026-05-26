@@ -23,7 +23,7 @@ TRIGGERS: dict[str, str] = {
     "ultrathink": "ultrathink",
     "deslop": "ai-slop-cleaner",
     "anti-slop": "ai-slop-cleaner",
-    "deep-analyze": "sciomc",
+    "deep-analyze": "sciomt",
     "tdd": "ultraqa",
     "ccg": "ccg",
     "cancelomt": "cancel",

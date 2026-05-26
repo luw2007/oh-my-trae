@@ -28,7 +28,7 @@ Skills are reusable workflow templates that can be invoked via `/oh-my-trae:skil
 
 | File | Skill | Purpose |
 |-----------|-------|---------|
-| `plan/SKILL.md` | omc-plan | Strategic planning with interview workflow |
+| `plan/SKILL.md` | omt-plan | Strategic planning with interview workflow |
 | `ralplan/SKILL.md` | ralplan | Iterative planning (Planner+Architect+Critic) with RALPLAN-DR structured deliberation (`--deliberate` for high-risk) |
 | `deep-interview/SKILL.md` | deep-interview | Socratic deep interview with mathematical ambiguity gating (Ouroboros-inspired) |
 | `ralph-init/SKILL.md` | ralph-init | Initialize PRD for structured ralph |
@@ -38,7 +38,7 @@ Skills are reusable workflow templates that can be invoked via `/oh-my-trae:skil
 | File | Skill | Purpose |
 |-----------|-------|---------|
 | `deepinit/SKILL.md` | deepinit | Generate hierarchical AGENTS.md |
-| `sciomc/SKILL.md` | sciomc | Parallel scientist orchestration |
+| `sciomt/SKILL.md` | sciomt | Parallel scientist orchestration |
 
 ### Visual Skills
 
@@ -53,14 +53,14 @@ Skills are reusable workflow templates that can be invoked via `/oh-my-trae:skil
 | `ai-slop-cleaner/SKILL.md` | ai-slop-cleaner | Regression-safe cleanup workflow for AI-generated code slop |
 | `skillify/SKILL.md` | skillify | Extract reusable skill from session |
 | `learner/SKILL.md` | learner | Deprecated compatibility alias/internal implementation history for skillify |
-| `ask/SKILL.md` | ask | Ask Claude, Codex, or Gemini via `omc ask` and capture an artifact |
+| `ask/SKILL.md` | ask | Ask Claude, Codex, or Gemini via `omt ask` and capture an artifact |
 | `note/SKILL.md` | note | Save notes for compaction resilience |
-| `cancel/SKILL.md` | cancel | Cancel any active OMC mode |
+| `cancel/SKILL.md` | cancel | Cancel any active OMT mode |
 | `hud/SKILL.md` | hud | Configure HUD display |
-| `omc-doctor/SKILL.md` | omc-doctor | Diagnose installation issues |
+| `omt-doctor/SKILL.md` | omt-doctor | Diagnose installation issues |
 | `setup/SKILL.md` | setup | Unified setup entrypoint for install, diagnostics, and MCP configuration |
-| `omc-setup/SKILL.md` | omc-setup | One-time setup wizard |
-| `omc-help/SKILL.md` | omc-help | Usage guide |
+| `omt-setup/SKILL.md` | omt-setup | One-time setup wizard |
+| `omt-help/SKILL.md` | omt-help | Usage guide |
 | `mcp-setup/SKILL.md` | mcp-setup | Configure MCP servers |
 | `skill/SKILL.md` | skill | Manage local skills |
 
@@ -144,7 +144,7 @@ Any configurable options.
 4. Invoke `qa-tester` for verification
 ```
 
-If `pipeline` / `next-skill` metadata is present, OMC appends a standardized **Skill Pipeline** handoff block to the rendered skill prompt so downstream steps are explicit.
+If `pipeline` / `next-skill` metadata is present, OMT appends a standardized **Skill Pipeline** handoff block to the rendered skill prompt so downstream steps are explicit.
 
 **Conditional behavior:**
 ```markdown
@@ -178,9 +178,9 @@ None - pure markdown files.
 |----------|--------|------------------|
 | Execution | autopilot, ultrawork, ralph, team, ultraqa | "autopilot", "ulw", "ralph", "team" |
 | Cleanup | ai-slop-cleaner | "deslop", "anti-slop", cleanup/refactor + slop smells |
-| Planning | omc-plan, ralplan, deep-interview, ralph-init | "plan this", "interview me", "ouroboros" |
-| Exploration | deepinit, sciomc, external-context | "deepinit", "research" |
-| Utility | skillify, learner (deprecated alias), note, cancel, hud, setup, omc-doctor, omc-setup, omc-help, mcp-setup | "stop", "cancel" |
+| Planning | omt-plan, ralplan, deep-interview, ralph-init | "plan this", "interview me", "ouroboros" |
+| Exploration | deepinit, sciomt, external-context | "deepinit", "research" |
+| Utility | skillify, learner (deprecated alias), note, cancel, hud, setup, omt-doctor, omt-setup, omt-help, mcp-setup | "stop", "cancel" |
 | Domain | psm, writer-memory, release | psm context |
 
 ## Auto-Activation
@@ -196,6 +196,6 @@ Some skills activate automatically based on context:
 | cancel | "stop", "cancel", "abort" |
 
 <!-- MANUAL:
-- Team runtime wait semantics: `omc_run_team_wait.timeout_ms` only limits the wait call and does not stop workers.
-- `timeoutSeconds` is removed from `omc_run_team_start`; use explicit `omc_run_team_cleanup` for intentional worker pane termination.
+- Team runtime wait semantics: `omt_run_team_wait.timeout_ms` only limits the wait call and does not stop workers.
+- `timeoutSeconds` is removed from `omt_run_team_start`; use explicit `omt_run_team_cleanup` for intentional worker pane termination.
 -->

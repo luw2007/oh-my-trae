@@ -1,22 +1,22 @@
 ---
-name: omc-teams
+name: omt-teams
 description: CLI-team runtime for claude, codex, or gemini workers in tmux panes when you need process-based parallel execution
 aliases: []
 level: 4
 ---
 
-# OMC Teams Skill
+# OMT Teams Skill
 
 Spawn N CLI worker processes in tmux panes to execute tasks in parallel. Supports `claude`, `codex`, and `gemini` agent types.
 
-`/omc-teams` is a legacy compatibility skill for the CLI-first runtime: use `omc team ...` commands (not deprecated MCP runtime tools).
+`/omt-teams` is a legacy compatibility skill for the CLI-first runtime: use `omt team ...` commands (not deprecated MCP runtime tools).
 
 ## Usage
 
 ```bash
-/oh-my-trae:omc-teams N:claude "task description"
-/oh-my-trae:omc-teams N:codex "task description"
-/oh-my-trae:omc-teams N:gemini "task description"
+/oh-my-trae:omt-teams N:claude "task description"
+/oh-my-trae:omt-teams N:codex "task description"
+/oh-my-trae:omt-teams N:gemini "task description"
 ```
 
 ### Parameters
@@ -28,9 +28,9 @@ Spawn N CLI worker processes in tmux panes to execute tasks in parallel. Support
 ### Examples
 
 ```bash
-/omc-teams 2:claude "implement auth module with tests"
-/omc-teams 2:codex "review the auth module for security issues"
-/omc-teams 3:gemini "redesign UI components for accessibility"
+/omt-teams 2:claude "implement auth module with tests"
+/omt-teams 2:codex "review the auth module for security issues"
+/omt-teams 3:gemini "redesign UI components for accessibility"
 ```
 
 ## Requirements
@@ -52,9 +52,9 @@ command -v tmux >/dev/null 2>&1
 ```
 
 - If the plain-terminal tmux check fails, report that **tmux is not installed** and stop.
-- If `$TMUX` is set, `omc team` can reuse the current tmux window/panes directly.
-- If `$TMUX` is empty but `CMUX_SURFACE_ID` is set, report that the user is running inside **cmux**. Do **not** say tmux is missing or that they are "not inside tmux"; `omc team` will create **native cmux splits** for workers.
-- If neither `$TMUX` nor `CMUX_SURFACE_ID` is set, report that the user is in a **plain terminal**. `omc team` can still launch a **detached tmux session**, but if they specifically want in-place pane/window topology they should start from a classic tmux session first.
+- If `$TMUX` is set, `omt team` can reuse the current tmux window/panes directly.
+- If `$TMUX` is empty but `CMUX_SURFACE_ID` is set, report that the user is running inside **cmux**. Do **not** say tmux is missing or that they are "not inside tmux"; `omt team` will create **native cmux splits** for workers.
+- If neither `$TMUX` nor `CMUX_SURFACE_ID` is set, report that the user is in a **plain terminal**. `omt team` can still launch a **detached tmux session**, but if they specifically want in-place pane/window topology they should start from a classic tmux session first.
 - If you need to confirm the active tmux session, use:
 
 ```bash
@@ -71,8 +71,8 @@ Extract:
 
 Validate before decomposing or running anything:
 
-- Reject unsupported agent types up front. `/omc-teams` only supports **`claude`**, **`codex`**, and **`gemini`**.
-- If the user asks for an unsupported type such as `expert`, explain that `/omc-teams` launches external CLI workers only.
+- Reject unsupported agent types up front. `/omt-teams` only supports **`claude`**, **`codex`**, and **`gemini`**.
+- If the user asks for an unsupported type such as `expert`, explain that `/omt-teams` launches external CLI workers only.
 - For native Claude Code team agents/roles, direct them to **`/oh-my-trae:team`** instead.
 
 ### Phase 2: Decompose task
@@ -81,7 +81,7 @@ Break work into N independent subtasks (file- or concern-scoped) to avoid write 
 
 ### Phase 2.5: Resolve workspace root for multi-repo plans
 
-`omc team` launches all workers with one shared working directory. For single-repo
+`omt team` launches all workers with one shared working directory. For single-repo
 tasks, the current repo is usually correct. For multi-repo tasks, especially when a
 plan lives in one repo but the implementation touches sibling repos, resolve the
 working directory before launch:
@@ -96,7 +96,7 @@ working directory before launch:
 - Do not anchor the launch cwd to only the repo containing `.omt/plans/...` when
   target repos are siblings; that strands `codex`, `claude`, and `gemini` workers in
   the plan repo instead of the implementation workspace.
-- If no safe shared workspace root can be identified, do not launch `/omc-teams`.
+- If no safe shared workspace root can be identified, do not launch `/omt-teams`.
   Report the single-cwd constraint and ask for, or derive from evidence, the intended
   workspace root.
 
@@ -111,14 +111,14 @@ state_write(mode="team", current_phase="team-exec", active=true)
 Start workers via CLI:
 
 ```bash
-omc team <N>:<claude|codex|gemini> "<task>"
+omt team <N>:<claude|codex|gemini> "<task>"
 ```
 
 For the multi-repo case resolved in Phase 2.5, launch from the shared workspace root
 with the existing `--cwd` contract and keep the plan reference absolute:
 
 ```bash
-omc team <N>:<claude|codex|gemini> "<task with absolute plan path and explicit repo paths>" --cwd <workspace-root>
+omt team <N>:<claude|codex|gemini> "<task with absolute plan path and explicit repo paths>" --cwd <workspace-root>
 ```
 
 Team name defaults to a slug from the task text (example: `review-auth-flow`).
@@ -135,17 +135,17 @@ Do not claim the team started successfully unless pane output shows the command 
 ### Phase 4: Monitor + lifecycle API
 
 ```bash
-omc team status <team-name>
-omc team api list-tasks --input '{"team_name":"<team-name>"}' --json
+omt team status <team-name>
+omt team api list-tasks --input '{"team_name":"<team-name>"}' --json
 ```
 
-Use `omc team api ...` for task claiming, task transitions, mailbox delivery, and worker state updates.
+Use `omt team api ...` for task claiming, task transitions, mailbox delivery, and worker state updates.
 
 ### Phase 5: Shutdown (only when needed)
 
 ```bash
-omc team shutdown <team-name>
-omc team shutdown <team-name> --force
+omt team shutdown <team-name>
+omt team shutdown <team-name> --force
 ```
 
 Use shutdown for intentional cancellation or stale-state cleanup. Prefer non-force shutdown first.
@@ -162,30 +162,30 @@ state_write(mode="team", current_phase="complete", active=false)
 
 Legacy MCP runtime tools are deprecated for execution:
 
-- `omc_run_team_start`
-- `omc_run_team_status`
-- `omc_run_team_wait`
-- `omc_run_team_cleanup`
+- `omt_run_team_start`
+- `omt_run_team_status`
+- `omt_run_team_wait`
+- `omt_run_team_cleanup`
 
-If encountered, switch to `omc team ...` CLI commands.
+If encountered, switch to `omt team ...` CLI commands.
 
 ## Error Reference
 
 | Error                        | Cause                               | Fix                                                                                 |
 | ---------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `not inside tmux`            | Requested in-place pane topology from a non-tmux surface | Start tmux and rerun, or let `omc team` use its detached-session fallback           |
-| `cmux surface detected`      | Running inside cmux without `$TMUX` | Use the normal `omc team ...` flow; OMC will create native cmux worker splits      |
+| `not inside tmux`            | Requested in-place pane topology from a non-tmux surface | Start tmux and rerun, or let `omt team` use its detached-session fallback           |
+| `cmux surface detected`      | Running inside cmux without `$TMUX` | Use the normal `omt team ...` flow; OMT will create native cmux worker splits      |
 | `Unsupported agent type`     | Requested agent is not claude/codex/gemini | Use `claude`, `codex`, or `gemini`; for native Claude Code agents use `/oh-my-trae:team` |
 | `codex: command not found`   | Codex CLI not installed             | `npm install -g @openai/codex`                                                      |
 | `gemini: command not found`  | Gemini CLI not installed            | `npm install -g @google/gemini-cli`                                                 |
-| `Team <name> is not running` | stale or missing runtime state      | `omc team status <team-name>` then `omc team shutdown <team-name> --force` if stale |
+| `Team <name> is not running` | stale or missing runtime state      | `omt team status <team-name>` then `omt team shutdown <team-name> --force` if stale |
 | `status: failed`             | Workers exited with incomplete work | inspect runtime output, narrow scope, rerun                                         |
 
 ## Relationship to `/team`
 
-| Aspect       | `/team`                                   | `/omc-teams`                                         |
+| Aspect       | `/team`                                   | `/omt-teams`                                         |
 | ------------ | ----------------------------------------- | ---------------------------------------------------- |
 | Worker type  | Claude Code native team agents            | claude / codex / gemini CLI processes in tmux        |
-| Invocation   | `TeamCreate` / `Task` / `SendMessage`     | `omc team [N:agent]` + `status` + `shutdown` + `api` |
+| Invocation   | `TeamCreate` / `Task` / `SendMessage`     | `omt team [N:agent]` + `status` + `shutdown` + `api` |
 | Coordination | Native team messaging and staged pipeline | tmux worker runtime + CLI API state files            |
 | Use when     | You want Claude-native team orchestration | You want external CLI worker execution               |

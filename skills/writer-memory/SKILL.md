@@ -226,7 +226,7 @@ The system synthesizes answers from all relevant memory types.
 
 ## Integration
 
-### With OMC Notepad System
+### With OMT Notepad System
 Writer Memory integrates with `.omt/notepad.md`:
 - Scene ideas can be captured as notes
 - Character insights from analysis sessions are preserved

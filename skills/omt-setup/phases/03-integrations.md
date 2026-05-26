@@ -129,7 +129,7 @@ trap - EXIT
 echo "Teammate display mode set to: TEAMMATE_MODE"
 ```
 
-#### 3.3.3: Configure Team Defaults in omc-config
+#### 3.3.3: Configure Team Defaults in omt-config
 
 Use AskUserQuestion with multiple questions:
 
@@ -147,10 +147,10 @@ Use AskUserQuestion with multiple questions:
 2. **codex** - Use Codex CLI workers by default when installed
 3. **gemini** - Use Gemini CLI workers by default when installed
 
-Store the team configuration in `~/.claude/.omc-config.json`:
+Store the team configuration in `~/.claude/.omt-config.json`:
 
 ```bash
-CONFIG_FILE="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.omc-config.json"
+CONFIG_FILE="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.omt-config.json"
 mkdir -p "$(dirname "$CONFIG_FILE")"
 
 if ! command -v jq >/dev/null 2>&1; then
@@ -223,11 +223,11 @@ Skip this step. Agent teams will remain disabled. User can enable later by addin
 }
 ```
 
-Or by running `/oh-my-trae:omc-setup --force` and choosing to enable teams.
+Or by running `/oh-my-trae:omt-setup --force` and choosing to enable teams.
 
 ## Save Progress
 
 ```bash
 CONFIG_TYPE=$(jq -r '.configType // "unknown"' ".omt/state/setup-state.json" 2>/dev/null || echo "unknown")
-bash "${OMC_SETUP_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/setup-progress.sh" save 6 "$CONFIG_TYPE"
+bash "${OMT_SETUP_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/setup-progress.sh" save 6 "$CONFIG_TYPE"
 ```

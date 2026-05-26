@@ -2,7 +2,7 @@
 description: ""
 ---
 
-# OMC psm
+# OMT psm
 
 `/oh-my-trae:psm` is a compatibility alias for `/oh-my-trae:project-session-manager`.
 

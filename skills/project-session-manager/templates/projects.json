@@ -1,6 +1,6 @@
 {
   "aliases": {
-    "omc": {
+    "omt": {
       "repo": "Yeachan-Heo/oh-my-trae",
       "local": "~/Workspace/oh-my-trae",
       "default_base": "main"

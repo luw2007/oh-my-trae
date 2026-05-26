@@ -1,12 +1,12 @@
 ---
 name: omt-reference
-description: OMC agent catalog, available tools, team pipeline routing, commit protocol, and skills registry. Auto-loads when delegating to agents, using OMC tools, orchestrating teams, making commits, or invoking skills.
+description: OMT agent catalog, available tools, team pipeline routing, commit protocol, and skills registry. Auto-loads when delegating to agents, using OMT tools, orchestrating teams, making commits, or invoking skills.
 user-invocable: false
 ---
 
-# OMC Reference
+# OMT Reference
 
-Use this built-in reference when you need detailed OMC catalog information that does not need to live in every `CLAUDE.md` session.
+Use this built-in reference when you need detailed OMT catalog information that does not need to live in every `CLAUDE.md` session.
 
 ## Agent Catalog
 
@@ -42,11 +42,11 @@ Prefix: `oh-my-trae:`. See `agents/*.md` for full prompts.
 
 ### External AI / orchestration
 - `/team N:executor "task"`
-- `omc team N:codex|gemini "..."`
-- `omc ask <claude|codex|gemini>`
+- `omt team N:codex|gemini "..."`
+- `omt ask <claude|codex|gemini>`
 - `/ccg`
 
-### OMC state
+### OMT state
 - `state_read`, `state_write`, `state_clear`, `state_list_active`, `state_get_status`
 
 ### Team runtime
@@ -75,16 +75,16 @@ Invoke built-in workflows via `/oh-my-trae:<name>`.
 - `team` — coordinated team orchestration
 - `ccg` — Codex + Gemini + Claude synthesis lane
 - `ultraqa` — QA cycle: test, verify, fix, repeat
-- `omc-plan` — planning workflow and `/plan`-safe alias
+- `omt-plan` — planning workflow and `/plan`-safe alias
 - `ralplan` — consensus planning workflow
-- `sciomc` — science/research workflow
+- `sciomt` — science/research workflow
 - `external-context` — external docs/research workflow
 - `deepinit` — hierarchical AGENTS.md generation
 - `deep-interview` — Socratic ambiguity-gated requirements workflow
 - `ai-slop-cleaner` — regression-safe cleanup workflow
 
 ### Utility skills
-- `ask`, `cancel`, `note`, `skillify`, `learner` (deprecated alias), `omc-setup`, `mcp-setup`, `hud`, `omc-doctor`, `trace`, `release`, `project-session-manager`, `skill`, `writer-memory`, `configure-notifications`
+- `ask`, `cancel`, `note`, `skillify`, `learner` (deprecated alias), `omt-setup`, `mcp-setup`, `hud`, `omt-doctor`, `trace`, `release`, `project-session-manager`, `skill`, `writer-memory`, `configure-notifications`
 
 ### Keyword triggers kept compact in CLAUDE.md
 - `"autopilot"→autopilot`
@@ -128,10 +128,10 @@ Use git trailers to preserve decision context in every commit message.
 
 ### Example
 ```text
-feat(docs): reduce always-loaded OMC instruction footprint
+feat(docs): reduce always-loaded OMT instruction footprint
 
 Move reference-only orchestration content into a native Claude skill so
-session-start guidance stays small while detailed OMC reference remains available.
+session-start guidance stays small while detailed OMT reference remains available.
 
 Constraint: Preserve CLAUDE.md marker-based installation flow
 Rejected: Sync all built-in skills in legacy install | broader behavior change than issue requires

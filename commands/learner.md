@@ -2,7 +2,7 @@
 description: ""
 ---
 
-# OMC learner
+# OMT learner
 
 `/oh-my-trae:learner` is a compatibility alias for `/oh-my-trae:skillify`.
 

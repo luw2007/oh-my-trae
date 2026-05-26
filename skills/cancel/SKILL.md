@@ -1,16 +1,16 @@
 ---
 name: cancel
 aliases: [cancel-ralph]
-description: Cancel any active OMC mode (autopilot, ralph, ultrawork, ultraqa, swarm, ultrapilot, pipeline, team)
+description: Cancel any active OMT mode (autopilot, ralph, ultrawork, ultraqa, swarm, ultrapilot, pipeline, team)
 argument-hint: "[--force|--all]"
 level: 2
 ---
 
 # Cancel Skill
 
-Intelligent cancellation that detects and cancels the active OMC mode.
+Intelligent cancellation that detects and cancels the active OMT mode.
 
-**The cancel skill is the standard way to complete and exit any OMC mode.**
+**The cancel skill is the standard way to complete and exit any OMT mode.**
 When the stop hook detects work is complete, it instructs the LLM to invoke
 this skill for proper state cleanup. If cancel fails or is interrupted,
 retry with `--force` flag, or wait for the 2-hour staleness timeout as
@@ -54,49 +54,49 @@ autopilot→ralph/ultraqa) must be cleared separately by running the fallback on
 
 Replace `MODE` with the specific mode (e.g. `ralplan`, `ralph`, `ultrawork`, `ultraqa`).
 
-**WARNING:** Do NOT use this fallback for `autopilot` or `omc-teams`. Autopilot requires
-`state_write(active=false)` to preserve resume data. omc-teams requires tmux session
+**WARNING:** Do NOT use this fallback for `autopilot` or `omt-teams`. Autopilot requires
+`state_write(active=false)` to preserve resume data. omt-teams requires tmux session
 cleanup that cannot be done via file deletion alone.
 
 ```bash
 # Fallback: direct file removal when state_clear MCP tool is unavailable
 SESSION_ID="${CLAUDE_SESSION_ID:-${CLAUDECODE_SESSION_ID:-}}"
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || { d="$PWD"; while [ "$d" != "/" ] && [ ! -d "$d/.omc" ]; do d="$(dirname "$d")"; done; echo "$d"; })"
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || { d="$PWD"; while [ "$d" != "/" ] && [ ! -d "$d/.omt" ]; do d="$(dirname "$d")"; done; echo "$d"; })"
 
 # Cross-platform SHA-256 (macOS: shasum, Linux: sha256sum)
 sha256portable() { printf '%s' "$1" | (sha256sum 2>/dev/null || shasum -a 256) | cut -c1-16; }
 
-# Resolve state directory (supports OMC_STATE_DIR centralized storage)
-if [ -n "${OMC_STATE_DIR:-}" ]; then
+# Resolve state directory (supports OMT_STATE_DIR centralized storage)
+if [ -n "${OMT_STATE_DIR:-}" ]; then
   # Mirror getProjectIdentifier() from worktree-paths.ts
   SOURCE="$(git remote get-url origin 2>/dev/null || echo "$REPO_ROOT")"
   HASH="$(sha256portable "$SOURCE")"
   DIR_NAME="$(basename "$REPO_ROOT" | sed 's/[^a-zA-Z0-9_-]/_/g')"
-  OMC_STATE="$OMC_STATE_DIR/${DIR_NAME}-${HASH}/state"
-  [ ! -d "$OMC_STATE" ] && { echo "ERROR: State dir not found at $OMC_STATE" >&2; exit 1; }
-elif [ "$REPO_ROOT" != "/" ] && [ -d "$REPO_ROOT/.omc" ]; then
-  OMC_STATE="$REPO_ROOT/.omt/state"
+  OMT_STATE="$OMT_STATE_DIR/${DIR_NAME}-${HASH}/state"
+  [ ! -d "$OMT_STATE" ] && { echo "ERROR: State dir not found at $OMT_STATE" >&2; exit 1; }
+elif [ "$REPO_ROOT" != "/" ] && [ -d "$REPO_ROOT/.omt" ]; then
+  OMT_STATE="$REPO_ROOT/.omt/state"
 else
-  echo "ERROR: Could not locate .omc state directory" >&2
+  echo "ERROR: Could not locate .omt state directory" >&2
   exit 1
 fi
 MODE="ralplan"  # <-- replace with the target mode
 
 # Clear session-scoped state for the specific mode
-if [ -n "$SESSION_ID" ] && [ -d "$OMC_STATE/sessions/$SESSION_ID" ]; then
-  rm -f "$OMC_STATE/sessions/$SESSION_ID/${MODE}-state.json"
-  rm -f "$OMC_STATE/sessions/$SESSION_ID/${MODE}-stop-breaker.json"
-  rm -f "$OMC_STATE/sessions/$SESSION_ID/skill-active-state.json"
+if [ -n "$SESSION_ID" ] && [ -d "$OMT_STATE/sessions/$SESSION_ID" ]; then
+  rm -f "$OMT_STATE/sessions/$SESSION_ID/${MODE}-state.json"
+  rm -f "$OMT_STATE/sessions/$SESSION_ID/${MODE}-stop-breaker.json"
+  rm -f "$OMT_STATE/sessions/$SESSION_ID/skill-active-state.json"
   # Write cancel signal so stop hook detects cancellation in progress
   NOW_ISO="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
   EXPIRES_ISO="$(date -u -d "+30 seconds" +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || python3 - <<'PY'\nfrom datetime import datetime, timedelta, timezone\nprint((datetime.now(timezone.utc) + timedelta(seconds=30)).strftime('%Y-%m-%dT%H:%M:%SZ'))\nPY\n)"
   printf '{"active":true,"requested_at":"%s","expires_at":"%s","mode":"%s","source":"bash_fallback"}' \
-    "$NOW_ISO" "$EXPIRES_ISO" "$MODE" > "$OMC_STATE/sessions/$SESSION_ID/cancel-signal-state.json"
+    "$NOW_ISO" "$EXPIRES_ISO" "$MODE" > "$OMT_STATE/sessions/$SESSION_ID/cancel-signal-state.json"
 fi
 
 # Clear legacy state only if no session ID (avoid clearing another session's state)
 if [ -z "$SESSION_ID" ]; then
-  rm -f "$OMC_STATE/${MODE}-state.json"
+  rm -f "$OMT_STATE/${MODE}-state.json"
 fi
 ```
 
@@ -117,7 +117,7 @@ Active modes are still cancelled in dependency order:
 6. Ultrapilot (standalone)
 7. Pipeline (standalone)
 8. Team (Claude Code native)
-9. OMC Teams (tmux CLI workers)
+9. OMT Teams (tmux CLI workers)
 10. Plan Consensus (standalone)
 11. Self-Improve (standalone — clear state, clean orphaned worktrees, preserve iteration_state for resume, set status: "user_stopped" in the resolved `<self-improve-root>/state/agent-settings.json`; new runs use `.omt/self-improve/topics/<topic-slug>/`, with flat `.omt/self-improve/` retained only for legacy single-track resumes)
 
@@ -138,7 +138,7 @@ Steps under the hood:
 2. `state_clear` runs once per session to drop that session’s files.
 3. A global `state_clear` without `session_id` removes legacy files under `.omt/state/*.json`, `.omt/state/swarm*.db`, and compatibility artifacts (see list).
 4. Team artifacts (`~/.claude/teams/*/`, `~/.claude/tasks/*/`, `.omt/state/team-state.json`) are best-effort cleared as part of the legacy fallback.
-   - Cancel for native team does NOT affect omc-teams state, and vice versa.
+   - Cancel for native team does NOT affect omt-teams state, and vice versa.
 
 Every `state_clear` command honors the `session_id` argument, so even force mode still uses the session-aware paths first before deleting legacy files.
 
@@ -157,7 +157,7 @@ Legacy compatibility list (removed only under `--force`/`--all`):
 - `.omt/state/ultrapilot-state.json`
 - `.omt/state/ultrapilot-ownership.json`
 - `.omt/state/pipeline-state.json`
-- `.omt/state/omc-teams-state.json`
+- `.omt/state/omt-teams-state.json`
 - `.omt/state/plan-consensus.json`
 - `.omt/state/ralplan-state.json`
 - `.omt/state/boulder.json`
@@ -310,7 +310,7 @@ Clear directly: `state_clear(mode="ultraqa", session_id)`
 
 #### No Active Modes
 
-Report: "No active OMC modes detected. Use --force to clear all state files anyway."
+Report: "No active OMT modes detected. Use --force to clear all state files anyway."
 
 ## Implementation Notes
 
@@ -342,8 +342,8 @@ Mode-specific subsections below describe what extra cleanup each handler perform
 | Pipeline | "Pipeline cancelled. Sequential agent chain stopped." |
 | Team | "Team cancelled. Teammates shut down and cleaned up." |
 | Plan Consensus | "Plan Consensus cancelled. Planning session ended." |
-| Force | "All OMC modes cleared. You are free to start fresh." |
-| None | "No active OMC modes detected." |
+| Force | "All OMT modes cleared. You are free to start fresh." |
+| None | "No active OMT modes detected." |
 
 ## What Gets Preserved
 
@@ -373,7 +373,7 @@ When cancelling modes that may have spawned MCP workers (team bridge daemons), t
 
 1. **Check for active MCP workers**: Look for heartbeat files at `.omt/state/team-bridge/{team}/*.heartbeat.json`
 2. **Send shutdown signals**: Write shutdown signal files for each active worker
-3. **Kill tmux sessions**: Run `tmux kill-session -t omc-team-{team}-{worker}` for each worker
+3. **Kill tmux sessions**: Run `tmux kill-session -t omt-team-{team}-{worker}` for each worker
 4. **Clean up heartbeat files**: Remove all heartbeat files for the team
 5. **Clean up shadow registry**: Remove `.omt/state/team-mcp-workers.json`
 
@@ -383,6 +383,6 @@ When `--force` is used, also clean up:
 ```bash
 rm -rf .omt/state/team-bridge/       # Heartbeat files
 rm -f .omt/state/team-mcp-workers.json  # Shadow registry
-# Kill all omc-team-* tmux sessions
-tmux list-sessions -F '#{session_name}' 2>/dev/null | grep '^omc-team-' | while read s; do tmux kill-session -t "$s" 2>/dev/null; done
+# Kill all omt-team-* tmux sessions
+tmux list-sessions -F '#{session_name}' 2>/dev/null | grep '^omt-team-' | while read s; do tmux kill-session -t "$s" 2>/dev/null; done
 ```

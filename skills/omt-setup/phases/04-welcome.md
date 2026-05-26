@@ -15,7 +15,7 @@ If found, this is an upgrade from 2.x. Set `IS_UPGRADE=true`.
 ### For New Users (IS_UPGRADE is not true):
 
 ```
-OMC Setup Complete!
+OMT Setup Complete!
 
 You don't need to learn any commands. I now have intelligent behaviors that activate automatically.
 
@@ -48,12 +48,12 @@ MCP SERVERS:
 Run /oh-my-trae:mcp-setup to add tools like web search, GitHub, etc.
 
 HUD STATUSLINE:
-The status bar now shows OMC state. Restart Claude Code to see it.
+The status bar now shows OMT state. Restart Claude Code to see it.
 
-OMC CLI HELPERS (if installed):
-- omc hud         - Render the current HUD statusline
-- omc teleport    - Create an isolated git worktree
-- omc team status - Inspect a running team job
+OMT CLI HELPERS (if installed):
+- omt hud         - Render the current HUD statusline
+- omt teleport    - Create an isolated git worktree
+- omt team status - Inspect a running team job
 - Session summaries are written to `.omt/sessions/*.json`
 
 That's it! Just use Claude Code normally.
@@ -62,16 +62,16 @@ That's it! Just use Claude Code normally.
 ### For Users Upgrading from 2.x (IS_UPGRADE is true):
 
 ```
-OMC Setup Complete! (Upgraded from 2.x)
+OMT Setup Complete! (Upgraded from 2.x)
 
 GOOD NEWS: Your existing commands still work!
-- /ralph, /ultrawork, /omc-plan, etc. all still function
+- /ralph, /ultrawork, /omt-plan, etc. all still function
 
 WHAT'S NEW in 3.0:
 You no longer NEED those commands. Everything is automatic now:
 - Just say "don't stop until done" instead of /ralph
 - Just say "fast" or "parallel" instead of /ultrawork
-- Just say "plan this" instead of /omc-plan
+- Just say "plan this" instead of /omt-plan
 - Just say "stop" instead of /cancel
 
 MAGIC KEYWORDS (power-user shortcuts):
@@ -80,7 +80,7 @@ MAGIC KEYWORDS (power-user shortcuts):
 | ralph | /ralph | "ralph: fix the bug" |
 | ralplan | /ralplan | "ralplan this feature" |
 | ulw | /ultrawork | "ulw refactor API" |
-| omc-plan | /omc-plan | "plan the endpoints" |
+| omt-plan | /omt-plan | "plan the endpoints" |
 | team | (new!) | "/team 3:executor fix errors" |
 
 TEAMS (NEW!):
@@ -89,12 +89,12 @@ Spawn coordinated agents with shared task lists and real-time messaging:
 - Uses Claude Code native tools (TeamCreate/SendMessage/TaskCreate)
 
 HUD STATUSLINE:
-The status bar now shows OMC state. Restart Claude Code to see it.
+The status bar now shows OMT state. Restart Claude Code to see it.
 
-OMC CLI HELPERS (if installed):
-- omc hud         - Render the current HUD statusline
-- omc teleport    - Create an isolated git worktree
-- omc team status - Inspect a running team job
+OMT CLI HELPERS (if installed):
+- omt hud         - Render the current HUD statusline
+- omt teleport    - Create an isolated git worktree
+- omt team status - Inspect a running team job
 - Session summaries are written to `.omt/sessions/*.json`
 
 Your workflow won't break - it just got easier!
@@ -102,7 +102,7 @@ Your workflow won't break - it just got easier!
 
 ## Optional Rule Templates
 
-OMC includes rule templates you can copy to your project's `.claude/rules/` directory for automatic context injection:
+OMT includes rule templates you can copy to your project's `.claude/rules/` directory for automatic context injection:
 
 | Template | Purpose |
 |----------|---------|
@@ -116,7 +116,7 @@ OMC includes rule templates you can copy to your project's `.claude/rules/` dire
 Copy with:
 ```bash
 mkdir -p .claude/rules
-cp "${OMC_SETUP_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/templates/rules/"*.md .claude/rules/
+cp "${OMT_SETUP_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/templates/rules/"*.md .claude/rules/
 ```
 
 See `templates/rules/README.md` for details.
@@ -171,22 +171,22 @@ echo ""
 
 ## Mark Completion
 
-Get the current OMC version and mark setup complete:
+Get the current OMT version and mark setup complete:
 
 ```bash
-# Get current OMC version from CLAUDE.md
-OMC_VERSION=""
+# Get current OMT version from CLAUDE.md
+OMT_VERSION=""
 if [ -f ".claude/CLAUDE.md" ]; then
-  OMC_VERSION=$(grep -m1 'OMC:VERSION:' .claude/CLAUDE.md 2>/dev/null | sed -E 's/.*OMC:VERSION:([^ ]+).*/\1/' || true)
+  OMT_VERSION=$(grep -m1 'OMT:VERSION:' .claude/CLAUDE.md 2>/dev/null | sed -E 's/.*OMT:VERSION:([^ ]+).*/\1/' || true)
 elif [ -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" ]; then
-  OMC_VERSION=$(grep -m1 'OMC:VERSION:' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" 2>/dev/null | sed -E 's/.*OMC:VERSION:([^ ]+).*/\1/' || true)
+  OMT_VERSION=$(grep -m1 'OMT:VERSION:' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" 2>/dev/null | sed -E 's/.*OMT:VERSION:([^ ]+).*/\1/' || true)
 fi
-if [ -z "$OMC_VERSION" ]; then
-  OMC_VERSION=$(omc --version 2>/dev/null | head -1 || true)
+if [ -z "$OMT_VERSION" ]; then
+  OMT_VERSION=$(omt --version 2>/dev/null | head -1 || true)
 fi
-if [ -z "$OMC_VERSION" ]; then
-  OMC_VERSION="unknown"
+if [ -z "$OMT_VERSION" ]; then
+  OMT_VERSION="unknown"
 fi
 
-bash "${OMC_SETUP_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/setup-progress.sh" complete "$OMC_VERSION"
+bash "${OMT_SETUP_PLUGIN_ROOT:-${CLAUDE_PLUGIN_ROOT}}/scripts/setup-progress.sh" complete "$OMT_VERSION"
 ```

@@ -1,5 +1,5 @@
 ---
-name: sciomc
+name: sciomt
 description: Orchestrate parallel scientist agents for comprehensive analysis with AUTO mode
 argument-hint: <research goal>
 level: 4
@@ -21,20 +21,20 @@ Research is a multi-stage workflow that decomposes complex research goals into p
 ## Usage Examples
 
 ```
-/oh-my-trae:sciomc <goal>                    # Standard research with user checkpoints
-/oh-my-trae:sciomc AUTO: <goal>              # Fully autonomous until complete
-/oh-my-trae:sciomc status                    # Check current research session status
-/oh-my-trae:sciomc resume                    # Resume interrupted research session
-/oh-my-trae:sciomc list                      # List all research sessions
-/oh-my-trae:sciomc report <session-id>       # Generate report for session
+/oh-my-trae:sciomt <goal>                    # Standard research with user checkpoints
+/oh-my-trae:sciomt AUTO: <goal>              # Fully autonomous until complete
+/oh-my-trae:sciomt status                    # Check current research session status
+/oh-my-trae:sciomt resume                    # Resume interrupted research session
+/oh-my-trae:sciomt list                      # List all research sessions
+/oh-my-trae:sciomt report <session-id>       # Generate report for session
 ```
 
 ### Quick Examples
 
 ```
-/oh-my-trae:sciomc What are the performance characteristics of different sorting algorithms?
-/oh-my-trae:sciomc AUTO: Analyze authentication patterns in this codebase
-/oh-my-trae:sciomc How does the error handling work across the API layer?
+/oh-my-trae:sciomt What are the performance characteristics of different sorting algorithms?
+/oh-my-trae:sciomt AUTO: Analyze authentication patterns in this codebase
+/oh-my-trae:sciomt How does the error handling work across the API layer?
 ```
 
 ## Research Protocol
@@ -151,7 +151,7 @@ Pending stages: {{PENDING_STAGES}}
 ### AUTO Mode Example
 
 ```
-/oh-my-trae:sciomc AUTO: Comprehensive security analysis of the authentication system
+/oh-my-trae:sciomt AUTO: Comprehensive security analysis of the authentication system
 
 [Decomposition]
 - Stage 1 (LOW): Enumerate auth-related files
@@ -281,12 +281,12 @@ Batch 2: Stages 6-7 (parallel)
 
 | Command | Action |
 |---------|--------|
-| `/oh-my-trae:sciomc status` | Show current session progress |
-| `/oh-my-trae:sciomc resume` | Resume most recent interrupted session |
-| `/oh-my-trae:sciomc resume <session-id>` | Resume specific session |
-| `/oh-my-trae:sciomc list` | List all sessions with status |
-| `/oh-my-trae:sciomc report <session-id>` | Generate/regenerate report |
-| `/oh-my-trae:sciomc cancel` | Cancel current session (preserves state) |
+| `/oh-my-trae:sciomt status` | Show current session progress |
+| `/oh-my-trae:sciomt resume` | Resume most recent interrupted session |
+| `/oh-my-trae:sciomt resume <session-id>` | Resume specific session |
+| `/oh-my-trae:sciomt list` | List all sessions with status |
+| `/oh-my-trae:sciomt report <session-id>` | Generate/regenerate report |
+| `/oh-my-trae:sciomt cancel` | Cancel current session (preserves state) |
 
 ## Tag Extraction
 
@@ -465,7 +465,7 @@ Optional settings in `.claude/settings.json`:
 
 ```json
 {
-  "omc": {
+  "omt": {
     "research": {
       "maxIterations": 10,
       "maxConcurrentScientists": 5,

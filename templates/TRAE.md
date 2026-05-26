@@ -37,12 +37,12 @@ Keyword triggers:
 | `ccg` | ccg |
 | `deep interview` | deep-interview |
 | `deslop` / `anti-slop` | ai-slop-cleaner |
-| `deep-analyze` | sciomc |
+| `deep-analyze` | sciomt |
 | `deepsearch` | deepsearch |
 | `ultrathink` | ultrathink |
 | `cancelomt` / `stopomt` | cancel |
 
-Full skill list: autopilot, ralph, ultrawork, ultraqa, team, ccg, ralplan, sciomc, plan, deep-interview, deepinit, ai-slop-cleaner, self-improve, cancel, verify, wiki, learner, skillify, release, external-context, configure-notifications, project-session-manager, debug, omt-reference, omt-setup, omt-doctor, skill, ask, omt-teams, visual-verdict, hud, writer-memory, mcp-setup, autoresearch, ultragoal, deep-dive, trace
+Full skill list: autopilot, ralph, ultrawork, ultraqa, team, ccg, ralplan, sciomt, plan, deep-interview, deepinit, ai-slop-cleaner, self-improve, cancel, verify, wiki, learner, skillify, release, external-context, configure-notifications, project-session-manager, debug, omt-reference, omt-setup, omt-doctor, skill, ask, omt-teams, visual-verdict, hud, writer-memory, mcp-setup, autoresearch, ultragoal, deep-dive, trace
 </skills>
 
 <tools>
