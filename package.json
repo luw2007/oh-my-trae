@@ -18,7 +18,8 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "start": "node dist/cli.js"
+    "start": "node dist/cli.js",
+    "lint:brand": "! grep -rn 'omc\\|OMC\\|oh-my-claudecode' --include='*.md' --include='*.ts' --include='*.json' --include='*.py' . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.omc --exclude-dir=.claude | grep -v 'package.json.*lint:brand'"
   },
   "dependencies": {
     "commander": "^12.1.0",
