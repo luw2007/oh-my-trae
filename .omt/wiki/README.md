@@ -509,12 +509,19 @@ Read `.trae/skills/<skill-name>/SKILL.md` and follow instructions.
 
 三层分离的关注点:
 
+**Agent 加载路径**（优先级从高到低）:
+- 用户级：`~/.trae-cn/agents/xxx.md`
+- 项目级：`$PROJECT_FOLDER/.trae/agents/xxx.md`
+
+**Hook 配置路径**:
+- 目前仅支持项目级：`$PROJECT_FOLDER/.trae/hooks.json`（全局 hook 配置规划中）
+
 ```
 项目根目录/
 ├── .trae/                  # Layer A: 注入运行时（只读，omt 管理）
-│   ├── hooks.json          # 事件路由配置
+│   ├── hooks.json          # 事件路由配置（仅项目级）
 │   ├── hooks/              # Python hook 脚本
-│   ├── agents/             # Agent 定义 (.md)
+│   ├── agents/             # Agent 定义 (.md)（也可放 ~/.trae-cn/agents/）
 │   ├── commands/           # Command 代理 (.md)
 │   ├── skills/             # Skill 定义 (*/SKILL.md)
 │   ├── templates/          # 模板资产
