@@ -1,7 +1,9 @@
+---
 name: explorer
 description: Fast read-only codebase search and navigation
-tools: Read, Bash, Glob, Grep
-
+tools:
+  - search
+  - read
 ---
 
 # Explorer Agent

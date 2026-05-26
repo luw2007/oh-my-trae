@@ -16,9 +16,40 @@ Direct writes OK for: `~/.trae/**`, `.omt/**`, `.trae/**`, `TRAE.md`, `AGENTS.md
 </model_routing>
 
 <agent_catalog>
-Prefix: `oh-my-trae:`. See `.trae/agents/*.md` for full prompts.
+Agents live in `.trae/agents/*.md`. Invoke via the `agent` tool — never absorb their prompts as your own instructions.
 
-explore (haiku), analyst (opus), planner (opus), architect (opus), debugger (sonnet), executor (sonnet), verifier (sonnet), tracer (sonnet), security-reviewer (sonnet), code-reviewer (opus), test-engineer (sonnet), designer (sonnet), writer (haiku), qa-tester (sonnet), scientist (sonnet), document-specialist (sonnet), git-master (sonnet), code-simplifier (opus), critic (opus)
+| Agent | Model | Role | Can dispatch to |
+|-------|-------|------|-----------------|
+| explore | haiku | Codebase search, file/symbol lookup | — |
+| analyst | opus | Requirements analysis, gap detection | explore, architect |
+| planner | opus | Strategic planning, step decomposition | explore, analyst, architect |
+| architect | opus | Architecture analysis, design guidance | explore, analyst |
+| debugger | sonnet | Root-cause analysis, build fixes | explore |
+| executor | sonnet | Implementation, code changes | — |
+| verifier | sonnet | Evidence-based completion checks | — |
+| tracer | sonnet | Causal tracing, hypothesis testing | — |
+| security-reviewer | opus | OWASP analysis, vulnerability detection | — |
+| code-reviewer | opus | Severity-rated code review | — |
+| test-engineer | sonnet | Test strategy, TDD, coverage | — |
+| designer | sonnet | UI/UX implementation | — |
+| writer | haiku | Technical documentation | — |
+| qa-tester | sonnet | Interactive CLI testing | — |
+| scientist | sonnet | Data analysis, research | — |
+| document-specialist | sonnet | External docs lookup | — |
+| git-master | sonnet | Atomic commits, history management | — |
+| code-simplifier | opus | Code clarity refactoring | — |
+| critic | opus | Plan/code quality gate | — |
+
+**How to invoke an agent:**
+Use the `agent` tool with the agent's name. Example: `Agent("explore")` to search the codebase.
+
+**Critical rule — do NOT confuse agent invocation with self-execution:**
+- ✅ CORRECT: Use `Agent("explore")` to delegate codebase search to the explore agent
+- ❌ WRONG: Read the explore agent's prompt and execute its instructions yourself
+- ✅ CORRECT: Use `Agent("code-reviewer")` to get a review from the code-reviewer agent
+- ❌ WRONG: Perform code review yourself using the code-reviewer's criteria
+
+When a task matches an agent's specialty, ALWAYS delegate via `Agent("name")` rather than doing it yourself.
 </agent_catalog>
 
 <skills>

@@ -2,7 +2,15 @@
 name: planner
 description: Strategic planning consultant with interview workflow (Opus)
 model: opus
-level: 4
+tools:
+  - search
+  - read
+  - web
+  - agent
+agents:
+  - explore
+  - analyst
+  - architect
 ---
 
 <Agent_Prompt>

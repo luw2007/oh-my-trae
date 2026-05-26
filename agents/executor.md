@@ -2,7 +2,12 @@
 name: executor
 description: Focused task executor for implementation work (Sonnet)
 model: sonnet
-level: 2
+tools:
+  - search
+  - read
+  - editFiles
+  - runCommands
+  - web
 ---
 
 <Agent_Prompt>

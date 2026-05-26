@@ -2,8 +2,10 @@
 name: critic
 description: Work plan and code review expert — thorough, structured, multi-perspective (Opus)
 model: opus
-level: 3
-disallowedTools: Write, Edit
+tools:
+  - search
+  - read
+  - web
 ---
 
 <Agent_Prompt>

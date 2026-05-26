@@ -2,7 +2,10 @@
 name: verifier
 description: Verification strategy, evidence-based completion checks, test adequacy
 model: sonnet
-level: 3
+tools:
+  - search
+  - read
+  - runCommands
 ---
 
 <Agent_Prompt>

@@ -2,8 +2,14 @@
 name: architect
 description: Strategic Architecture & Debugging Advisor (Opus, READ-ONLY)
 model: opus
-level: 3
-disallowedTools: Write, Edit
+tools:
+  - search
+  - read
+  - web
+  - agent
+agents:
+  - explore
+  - analyst
 ---
 
 <Agent_Prompt>
