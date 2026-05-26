@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.omc/
+.claude/
+*.tsbuildinfo
+__pycache__/
+*.pyc
