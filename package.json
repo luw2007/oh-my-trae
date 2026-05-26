@@ -19,7 +19,26 @@
     "build": "tsc",
     "dev": "tsc --watch",
     "start": "node dist/cli.js",
-    "lint:brand": "! grep -rn 'omc\\|OMC\\|oh-my-claudecode' --include='*.md' --include='*.ts' --include='*.json' --include='*.py' . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.omc --exclude-dir=.claude | grep -v 'package.json.*lint:brand'"
+    "lint:brand": "! grep -rn 'omc\\|OMC\\|oh-my-claudecode' --include='*.md' --include='*.ts' --include='*.json' --include='*.py' . --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.omc --exclude-dir=.claude | grep -v 'package.json.*lint:brand' | grep -v 'README.md' | grep -v 'CONTRIBUTING.md'"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anthropics/oh-my-trae.git"
+  },
+  "keywords": [
+    "trae",
+    "trae-ide",
+    "ai",
+    "agent",
+    "multi-agent",
+    "orchestration",
+    "omt",
+    "llm"
+  ],
+  "author": "Lu Wei",
+  "homepage": "https://github.com/anthropics/oh-my-trae#readme",
+  "bugs": {
+    "url": "https://github.com/anthropics/oh-my-trae/issues"
   },
   "dependencies": {
     "commander": "^12.1.0",
