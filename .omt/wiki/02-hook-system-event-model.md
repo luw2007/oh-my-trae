@@ -2,6 +2,8 @@
 
 oh-my-trae 的 Hook 系统是整个编排层的运行时核心——6 个 Python 脚本在 IDE 生命周期的 4 个事件点执行，负责上下文注入、技能路由、安全执法和工作流阶段门控。
 
+> **配置作用域**：目前仅支持项目级 hooks 配置（`$PROJECT_FOLDER/.trae/hooks.json`），全局 hook 配置规划中。
+
 ---
 
 ## 1. Hook 生命周期模型
