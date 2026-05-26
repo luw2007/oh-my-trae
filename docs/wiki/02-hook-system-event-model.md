@@ -148,7 +148,7 @@ hook 系统与 IDE 之间通过三种决策 JSON 通信：
 | `deepsearch` | deepsearch | 代码库深度搜索 |
 | `ultrathink` | ultrathink | 深度推理 |
 | `deslop` / `anti-slop` | ai-slop-cleaner | AI 代码清理 |
-| `deep-analyze` | sciomc | 科学分析 |
+| `deep-analyze` | sciomt | 科学分析 |
 | `ccg` | ccg | 三模型编排 |
 | `cancelomt` / `stopomt` | cancel | 取消执行模式 |
 

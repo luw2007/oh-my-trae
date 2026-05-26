@@ -18,7 +18,7 @@ oh-my-trae/
 
 ### 1.2 .trae/ 目录 — 运行时注入层
 
-`.trae/` 是安装到目标项目中的运行时目录，通过 `omc-setup` skill 创建。结构：
+`.trae/` 是安装到目标项目中的运行时目录，通过 `omt-setup` skill 创建。结构：
 
 ```
 <target-project>/.trae/
@@ -100,7 +100,7 @@ def main() -> None:
 
 ### 2.2 会话状态跟踪
 
-会话状态存储在 `.omt/state/sessions/{sessionId}/`。状态文件由 OMC 的 `state_write` / `state_read` MCP 工具管理，支持的 mode 包括：autopilot, autoresearch, team, ralph, ultrawork, ultraqa, deep-interview, self-improve, ralplan, omc-teams, skill-active。
+会话状态存储在 `.omt/state/sessions/{sessionId}/`。状态文件由 OMT 的 `state_write` / `state_read` MCP 工具管理，支持的 mode 包括：autopilot, autoresearch, team, ralph, ultrawork, ultraqa, deep-interview, self-improve, ralplan, omt-teams, skill-active。
 
 ---
 
@@ -165,7 +165,7 @@ if not ok:
 
 存储路径：`.omt/project-memory.json`
 
-由 OMC MCP 工具 `project_memory_read` / `project_memory_write` / `project_memory_add_note` / `project_memory_add_directive` 管理。支持的 section：
+由 OMT MCP 工具 `project_memory_read` / `project_memory_write` / `project_memory_add_note` / `project_memory_add_directive` 管理。支持的 section：
 
 - `techStack` — 技术栈信息
 - `build` — 构建配置
@@ -194,7 +194,7 @@ if not ok:
 
 ### 5.1 TRAE.md 模板
 
-源文件：`templates/TRAE.md`（当前为空文件，实际内容由 `omc-setup` Phase 1 从 `docs/CLAUDE.md` 或在线源下载生成）。
+源文件：`templates/TRAE.md`（当前为空文件，实际内容由 `omt-setup` Phase 1 从 `docs/CLAUDE.md` 或在线源下载生成）。
 
 生成后的 TRAE.md 包含完整的 OMT 运行时配置：
 
@@ -213,10 +213,10 @@ if not ok:
 ### 5.2 注入机制
 
 ```
-templates/TRAE.md → [omc-setup] → .trae/TRAE.md → [session_start.py] → 系统上下文
+templates/TRAE.md → [omt-setup] → .trae/TRAE.md → [session_start.py] → 系统上下文
 ```
 
-- **安装时**：`omc-setup` Phase 1 将配置写入目标位置（local: `.claude/CLAUDE.md`，global: `~/.claude/CLAUDE.md`，或 `.trae/TRAE.md`）
+- **安装时**：`omt-setup` Phase 1 将配置写入目标位置（local: `.claude/CLAUDE.md`，global: `~/.claude/CLAUDE.md`，或 `.trae/TRAE.md`）
 - **运行时**：`session_start.py` 每次会话启动时读取 `.trae/TRAE.md` 并通过 hook 的 `additionalContext` 字段注入
 
 ### 5.3 定制点

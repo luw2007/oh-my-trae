@@ -260,7 +260,7 @@ IDE 事件 → hooks.json 路由 → Python 脚本 (stdin JSON) → stdout JSON 
 | deepsearch | deepsearch |
 | ultrathink | ultrathink |
 | deslop / anti-slop | ai-slop-cleaner |
-| deep-analyze | sciomc |
+| deep-analyze | sciomt |
 | ccg | ccg |
 | cancelomt / stopomt | cancel |
 
@@ -452,8 +452,8 @@ pipeline:
 | Team | N-Agent 共享任务列表 | Claude Code 原生 team |
 | CCG | 三模型编排 | Claude + Codex + Gemini via CLI |
 | Ralplan | 共识规划 | Planner + Architect + Critic 循环 |
-| Sciomc | 并行科学家 | N × Scientist (AUTO 模式) |
-| OMC-Teams | CLI 工作运行时 | tmux pane 中的 claude/codex/gemini |
+| Sciomt | 并行科学家 | N × Scientist (AUTO 模式) |
+| OMT-Teams | CLI 工作运行时 | tmux pane 中的 claude/codex/gemini |
 
 ### 4.4 分析研究类 Skills
 
@@ -489,7 +489,7 @@ pipeline:
 
 **Command .md 格式**:
 ```markdown
-# OMC <command-name>
+# OMT <command-name>
 
 ## Dispatch
 Read `.trae/skills/<skill-name>/SKILL.md` and follow instructions.

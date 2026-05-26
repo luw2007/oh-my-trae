@@ -35,14 +35,14 @@ scope: ~/.claude/**                 # 写入范围标注（可选）
 |-------|------|-----------|
 | 2 | 简单工具/配置 | verify, cancel, hud, setup, skill, visual-verdict |
 | 3 | 中等复杂度工作流 | ultraqa, deep-interview, release, ai-slop-cleaner, ultragoal |
-| 4 | 高复杂度编排 | autopilot, ralph, ultrawork, team, ralplan, sciomc, self-improve, autoresearch, external-context, deep-dive |
+| 4 | 高复杂度编排 | autopilot, ralph, ultrawork, team, ralplan, sciomt, self-improve, autoresearch, external-context, deep-dive |
 | 7 | 自进化能力 | learner, skillify, writer-memory |
 
 ### 1.3 加载机制
 
 Skills 存在三个作用域，按优先级：
 1. **Built-in skills** — 插件 `skills/` 目录（只读，随 oh-my-trae 发布）
-2. **User skills** — `${CLAUDE_CONFIG_DIR:-~/.claude}/skills/omc-learned/`（用户级学习型技能）
+2. **User skills** — `${CLAUDE_CONFIG_DIR:-~/.claude}/skills/omt-learned/`（用户级学习型技能）
 3. **Project skills** — `.omt/skills/`（项目级自定义技能）
 
 加载流程：扫描各目录 → 解析 YAML frontmatter → 注册到技能注册表 → 根据 triggers 建立关键词映射。
@@ -212,7 +212,7 @@ Task(subagent_type="oh-my-trae:executor", model="opus", prompt="...")
 
 **执行协议**：
 1. 分解请求为可寻址问题
-2. 通过 Bash 调用 `omc ask codex` + `omc ask gemini`（直接 CLI 路径）
+2. 通过 Bash 调用 `omt ask codex` + `omt ask gemini`（直接 CLI 路径）
 3. Claude 综合两个输出为最终答案
 
 **前置条件**：需安装 `@openai/codex` 和 `@google/gemini-cli`。
@@ -238,7 +238,7 @@ Task(subagent_type="oh-my-trae:executor", model="opus", prompt="...")
 
 **规划/执行边界**：Ralplan 是纯规划模块，产出标记为 `pending approval`，执行前不得进行任何变更操作。
 
-### 3.4 Sciomc — 并行科学家 Agent 编排
+### 3.4 Sciomt — 并行科学家 Agent 编排
 
 **定位**：多阶段研究工作流，分解复杂研究目标为并行调查。
 
@@ -250,13 +250,13 @@ Task(subagent_type="oh-my-trae:executor", model="opus", prompt="...")
 
 **子命令**：
 ```
-/oh-my-trae:sciomc <goal>          # 标准研究（带用户检查点）
-/oh-my-trae:sciomc AUTO: <goal>    # 全自主直到完成
-/oh-my-trae:sciomc status          # 检查当前研究会话
-/oh-my-trae:sciomc resume          # 恢复中断的研究
+/oh-my-trae:sciomt <goal>          # 标准研究（带用户检查点）
+/oh-my-trae:sciomt AUTO: <goal>    # 全自主直到完成
+/oh-my-trae:sciomt status          # 检查当前研究会话
+/oh-my-trae:sciomt resume          # 恢复中断的研究
 ```
 
-### 3.5 OMC-Teams — CLI 团队运行时（tmux）
+### 3.5 OMT-Teams — CLI 团队运行时（tmux）
 
 **定位**：通过 tmux 面板生成 N 个 CLI worker 进程并行执行。
 
@@ -266,7 +266,7 @@ Task(subagent_type="oh-my-trae:executor", model="opus", prompt="...")
 - tmux 二进制文件（或 `CMUX_SURFACE_ID` 用于原地分割）
 - 对应 CLI 已安装（claude/codex/gemini）
 
-**与 Team skill 的区别**：omc-teams 是基于进程的 CLI-first 运行时（tmux 面板），而 team 使用 Claude Code 原生 teams 功能（内置 subagent）。
+**与 Team skill 的区别**：omt-teams 是基于进程的 CLI-first 运行时（tmux 面板），而 team 使用 Claude Code 原生 teams 功能（内置 subagent）。
 
 ---
 
@@ -279,11 +279,11 @@ Task(subagent_type="oh-my-trae:executor", model="opus", prompt="...")
 **核心机制**：
 - **每轮一个问题**：针对最弱清晰度维度
 - **数学模糊度评分**：每次回答后计算，透明展示
-- **阈值门控**：模糊度 ≤ `omc.deepInterview.ambiguityThreshold`（默认 0.2）才允许继续
+- **阈值门控**：模糊度 ≤ `omt.deepInterview.ambiguityThreshold`（默认 0.2）才允许继续
 - **拓扑枚举门**：Round 0 确认顶层组件列表并锁定
 - **挑战 Agent**：特定轮次阈值激活以转换视角
 
-**输出流水线**：`deep-interview → omc-plan consensus refinement → pending approval → explicitly approved execution`
+**输出流水线**：`deep-interview → omt-plan consensus refinement → pending approval → explicitly approved execution`
 
 **Autoresearch 模式**（`--autoresearch`）：作为 autoresearch skill 的零学习成本设置通道，收集 mission + evaluator 后交接。
 
@@ -430,7 +430,7 @@ Task(subagent_type="oh-my-trae:document-specialist", model="sonnet",
 
 **Learner**（已废弃，兼容别名）→ **Skillify**（推荐）
 
-**定位**：将当前会话中发现的可重复工作流转化为可复用的 OMC skill 草案。
+**定位**：将当前会话中发现的可重复工作流转化为可复用的 OMT skill 草案。
 
 **质量门**（提取前必须全部为真）：
 - "能在 5 分钟内 Google 到吗？" → 否
@@ -441,7 +441,7 @@ Task(subagent_type="oh-my-trae:document-specialist", model="sonnet",
 1. 识别会话中的可重复模式
 2. 提取步骤、触发器、约束
 3. 格式化为 SKILL.md 草案
-4. 写入 `.omt/skills/` 或 `~/.claude/skills/omc-learned/`
+4. 写入 `.omt/skills/` 或 `~/.claude/skills/omt-learned/`
 
 ### 6.3 Remember — 项目知识整理
 
@@ -483,7 +483,7 @@ Task(subagent_type="oh-my-trae:document-specialist", model="sonnet",
 description: ""
 ---
 
-# OMC <command-name>
+# OMT <command-name>
 
 This compatibility command keeps `/oh-my-trae:<command-name>` available 
 without loading the full `<command-name>` skill description in every 
@@ -491,7 +491,7 @@ Claude Code session.
 
 ## Dispatch
 
-1. Read the full bundled skill instructions from the active OMC plugin/install: 
+1. Read the full bundled skill instructions from the active OMT plugin/install: 
    `skills/<command-name>/SKILL.md`.
 2. Follow that SKILL.md exactly, treating the user's arguments as:
 
@@ -500,8 +500,8 @@ $ARGUMENTS
 \`\`\`
 
 If the file is not directly readable from the current working directory, 
-locate it under the active `CLAUDE_PLUGIN_ROOT`/`OMC_PLUGIN_ROOT`, 
-package root, or installed OMC plugin directory, then continue.
+locate it under the active `CLAUDE_PLUGIN_ROOT`/`OMT_PLUGIN_ROOT`, 
+package root, or installed OMT plugin directory, then continue.
 ```
 
 ### 7.2 Command 与 Skill 的关系
@@ -526,14 +526,14 @@ Commands 是 Skills 的**薄代理层**（thin wrapper），其设计目的：
 | hud.md | hud | HUD 配置 |
 | learner.md | skillify | 已废弃别名 |
 | mcp-setup.md | mcp-setup | MCP 服务器配置 |
-| omt-doctor.md | omc-doctor | 安装诊断 |
-| omt-setup.md | omc-setup | 安装/刷新 |
-| omt-teams.md | omc-teams | tmux CLI 团队 |
+| omt-doctor.md | omt-doctor | 安装诊断 |
+| omt-setup.md | omt-setup | 安装/刷新 |
+| omt-teams.md | omt-teams | tmux CLI 团队 |
 | project-session-manager.md | project-session-manager | 工作树管理 |
 | psm.md | project-session-manager | PSM 别名 |
 | release.md | release | 发布助手 |
 | remember.md | remember | 知识整理 |
-| sciomc.md | sciomc | 并行研究 |
+| sciomt.md | sciomt | 并行研究 |
 | self-improve.md | self-improve | 进化引擎 |
 | skill.md | skill | 技能管理 |
 | skillify.md | skillify | 技能提取 |
@@ -546,7 +546,7 @@ Commands 是 Skills 的**薄代理层**（thin wrapper），其设计目的：
 ### 7.4 特殊命令模式
 
 1. **别名命令**：`psm.md` 是 `project-session-manager` 的别名（直接 passthrough）
-2. **路由命令**：`setup` skill 根据首参数路由到 omc-setup / omc-doctor / mcp-setup
+2. **路由命令**：`setup` skill 根据首参数路由到 omt-setup / omt-doctor / mcp-setup
 3. **废弃兼容**：`learner.md` 保持向后兼容，实际调用 `skillify`
 
 ---
@@ -599,4 +599,4 @@ Task(subagent_type="oh-my-trae:<agent>", model="<tier>", prompt="...")
 
 ### 8.6 Company Context 集成
 
-Skills 可通过 `.claude/omc.jsonc` 或 `~/.config/claude-omc/config.jsonc` 配置的 `companyContext.tool` 获取公司级上下文，作为引用性建议注入规划过程。
+Skills 可通过 `.claude/omt.jsonc` 或 `~/.config/claude-omt/config.jsonc` 配置的 `companyContext.tool` 获取公司级上下文，作为引用性建议注入规划过程。
