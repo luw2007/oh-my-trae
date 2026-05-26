@@ -424,7 +424,7 @@ Task(subagent_type="oh-my-trae:document-specialist", model="sonnet",
 
 **分类系统**：architecture, decision, pattern, debugging, environment, session-log, reference, convention
 
-**存储**：`.omt/wiki/` 目录，支持交叉引用。
+**存储**：`docs/wiki/` 目录，支持交叉引用。
 
 ### 6.2 Learner / Skillify — 从会话提取技能
 

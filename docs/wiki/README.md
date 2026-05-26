@@ -479,7 +479,7 @@ pipeline:
 
 | Skill | 数据模型 | 持久化 |
 |-------|----------|--------|
-| Wiki | Markdown 知识库 (wiki_add/query/ingest) | .omt/wiki/ |
+| Wiki | Markdown 知识库 (wiki_add/query/ingest) | docs/wiki/ |
 | Learner | 从会话提取可复用技能 | skills/ 目录 |
 | Skillify | 工作流 → 技能草稿 | SKILL.md 文件 |
 | Remember | 项目知识整理 | project-memory / notepad |

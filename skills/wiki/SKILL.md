@@ -46,15 +46,15 @@ wiki_delete({ page: "outdated-page" })    # Delete a page
 ```
 
 ### Log
-View wiki operation history by reading `.omt/wiki/log.md`.
+View wiki operation history by reading `docs/wiki/log.md`.
 
 ## Categories
 Pages are organized by category: `architecture`, `decision`, `pattern`, `debugging`, `environment`, `session-log`
 
 ## Storage
-- Pages: `.omt/wiki/*.md` (markdown with YAML frontmatter)
-- Index: `.omt/wiki/index.md` (auto-maintained catalog)
-- Log: `.omt/wiki/log.md` (append-only operation chronicle)
+- Pages: `docs/wiki/*.md` (markdown with YAML frontmatter)
+- Index: `docs/wiki/index.md` (auto-maintained catalog)
+- Log: `docs/wiki/log.md` (append-only operation chronicle)
 
 ## Cross-References
 Use `[[page-name]]` wiki-link syntax to create cross-references between pages.
@@ -64,4 +64,4 @@ At session end, significant discoveries are automatically captured as session-lo
 
 ## Hard Constraints
 - NO vector embeddings — query uses keyword + tag matching only
-- Wiki pages are git-ignored by default (`.omt/wiki/` is project-local)
+- Wiki pages live in `docs/wiki/` (source repo only, NOT an install artifact)
