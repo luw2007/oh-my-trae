@@ -2,6 +2,7 @@ import path from "node:path";
 import fs from "fs-extra";
 import { generateHooksJson } from "./hooks-json.js";
 
+// docs/ is source-only documentation, NOT an install artifact — never add it here
 const ASSETS = ["hooks", "agents", "commands", "skills", "templates"] as const;
 
 export interface SetupOptions {
