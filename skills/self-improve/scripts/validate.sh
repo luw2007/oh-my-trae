@@ -2,7 +2,7 @@
 # validate.sh — Sealed file enforcement + plan schema validation for self-improvement loop.
 # Usage:
 #   ./validate.sh --worktree /path --settings /path/to/settings.json plan.json
-#   ./validate.sh --project-root /path/to/omc/project --topic "Improve tests" plan.json
+#   ./validate.sh --project-root /path/to/omt/project --topic "Improve tests" plan.json
 #   ./validate.sh plan.json
 #   ./validate.sh
 

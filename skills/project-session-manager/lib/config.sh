@@ -16,7 +16,7 @@ psm_init() {
         cat > "$PSM_PROJECTS" << 'EOF'
 {
   "aliases": {
-    "omc": {
+    "omt": {
       "repo": "Yeachan-Heo/oh-my-trae",
       "local": "~/Workspace/oh-my-trae",
       "default_base": "main"
@@ -40,7 +40,7 @@ EOF
 }
 
 # Get project config by alias
-# Usage: psm_get_project "omc"
+# Usage: psm_get_project "omt"
 # Returns: repo|local|default_base
 psm_get_project() {
     local alias="$1"

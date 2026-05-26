@@ -79,7 +79,7 @@ function buildPaths(root, projectRoot, topicSlug, scopeMode) {
   const trackingDir = join(root, 'tracking');
   const paths = {
     project_root: projectRoot,
-    base_root: join(projectRoot, '.omc', 'self-improve'),
+    base_root: join(projectRoot, '.omt', 'self-improve'),
     topic_slug: topicSlug,
     scope_mode: scopeMode,
     root,
@@ -122,7 +122,7 @@ function ensureDirs(paths) {
 
 export function resolveSelfImprovePaths({ projectRoot = process.cwd(), topic = '', slug = '' } = {}) {
   const resolvedProjectRoot = resolve(projectRoot);
-  const baseRoot = join(resolvedProjectRoot, '.omc', 'self-improve');
+  const baseRoot = join(resolvedProjectRoot, '.omt', 'self-improve');
   const explicitSlug = slugify(slug || topic);
   const legacyLayout = hasLegacyLayout(baseRoot);
   const shouldUseLegacyRoot = !slug && !topic && legacyLayout;
