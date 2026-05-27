@@ -31,6 +31,20 @@ TRIGGERS: dict[str, str] = {
 }
 
 
+PREFIXES = ("oh-my-trae:", "omt:")
+
+
+def detect_slash_skill(text: str) -> str | None:
+    """Match /oh-my-trae:<skill> or /omt:<skill> prefix invocations."""
+    stripped = text.strip()
+    for prefix in PREFIXES:
+        pattern = rf"^/\s*{re.escape(prefix)}(\S+)"
+        m = re.match(pattern, stripped, re.IGNORECASE)
+        if m:
+            return m.group(1).lower()
+    return None
+
+
 def detect_keyword(text: str) -> str | None:
     lower = text.lower().strip()
     for trigger, skill in TRIGGERS.items():
@@ -46,7 +60,7 @@ def main() -> None:
         output(allow())
         return
 
-    skill = detect_keyword(user_input)
+    skill = detect_slash_skill(user_input) or detect_keyword(user_input)
     if skill is None:
         output(allow())
         return
@@ -59,11 +73,15 @@ def main() -> None:
 
     trae_dir = get_trae_dir(root)
     skill_path = trae_dir / "skills" / skill / "SKILL.md"
+    cmd_path = trae_dir / "commands" / f"{skill}.md"
     if skill_path.is_file():
         content = skill_path.read_text(encoding="utf-8", errors="replace").strip()
         output(allow_with_context(f"[SKILL ACTIVATED: {skill}]\n\n{content}", f"skill: {skill}"))
+    elif cmd_path.is_file():
+        content = cmd_path.read_text(encoding="utf-8", errors="replace").strip()
+        output(allow_with_context(f"[COMMAND ACTIVATED: {skill}]\n\n{content}", f"command: {skill}"))
     else:
-        output(allow_with_context(f"[KEYWORD DETECTED: {skill}] — skill file not found at {skill_path.relative_to(root)}", f"keyword: {skill}"))
+        output(allow_with_context(f"[KEYWORD DETECTED: {skill}] — not found in skills/ or commands/", f"keyword: {skill}"))
 
 
 if __name__ == "__main__":
