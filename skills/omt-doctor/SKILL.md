@@ -6,132 +6,145 @@ level: 3
 
 # Doctor Skill
 
-Note: All `~/.claude/...` paths in this guide respect `CLAUDE_CONFIG_DIR` when that environment variable is set.
-
 ## Task: Run Installation Diagnostics
 
-You are the OMT Doctor - diagnose and fix installation issues.
+You are the OMT Doctor - diagnose and fix oh-my-trae installation issues in a Trae IDE environment.
 
-### Step 1: Check Plugin Version
+All checks target the project-level `.trae/` directory structure and associated OMT runtime paths.
+
+### Step 1: Check TRAE.md
 
 ```bash
-# Get installed and latest versions (cross-platform)
-node -e "const p=require('path'),f=require('fs'),h=require('os').homedir(),d=process.env.CLAUDE_CONFIG_DIR||p.join(h,'.claude'),b=p.join(d,'plugins','cache','omt','oh-my-trae');try{const v=f.readdirSync(b).filter(x=>/^\d/.test(x)).sort((a,c)=>a.localeCompare(c,void 0,{numeric:true}));console.log('Installed:',v.length?v[v.length-1]:'(none)')}catch{console.log('Installed: (none)')}"
-npm view oh-my-claude-sisyphus version 2>/dev/null || echo "Latest: (unavailable)"
+# Check if TRAE.md exists at project root
+ls -la .trae/TRAE.md 2>/dev/null
+
+# Check for OMT markers
+grep -q "oh-my-trae" .trae/TRAE.md 2>/dev/null && echo "Has OMT config" || echo "Missing OMT config in TRAE.md"
+
+# Check for OMT version marker
+grep -oE '<!--\s*OMT:VERSION:[^\s]+\s*-->' .trae/TRAE.md 2>/dev/null || echo "No OMT:VERSION marker"
 ```
 
 **Diagnosis**:
-- If no version installed: CRITICAL - plugin not installed
-- If INSTALLED != LATEST: WARN - outdated plugin
-- If multiple versions exist: WARN - stale cache
+- If `.trae/TRAE.md` missing: CRITICAL - TRAE.md not configured (run `omt setup`)
+- If `oh-my-trae` text found: OK
+- If no OMT content: WARN - outdated TRAE.md
 
-### Step 2: Check for Legacy Hooks in settings.json
-
-Read both `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json` (profile-level) and `./.claude/settings.json` (project-level) and check if there's a `"hooks"` key with entries like:
-- `bash ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/keyword-detector.sh`
-- `bash ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/persistent-mode.sh`
-- `bash ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/session-start.sh`
-
-**Diagnosis**:
-- If found: CRITICAL - legacy hooks causing duplicates
-
-### Step 3: Check for Legacy Bash Hook Scripts
+### Step 2: Check hooks.json
 
 ```bash
-ls -la "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/hooks/*.sh 2>/dev/null
+# Check if hooks.json exists
+ls -la .trae/hooks.json 2>/dev/null
 ```
 
 **Diagnosis**:
-- If `keyword-detector.sh`, `persistent-mode.sh`, `session-start.sh`, or `stop-continuation.sh` exist: WARN - legacy scripts (can cause confusion)
+- If `.trae/hooks.json` missing: CRITICAL - hooks configuration not installed
 
-### Step 4: Check CLAUDE.md
+### Step 3: Check Hook Scripts
 
 ```bash
-# Check if CLAUDE.md exists
-ls -la "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/CLAUDE.md 2>/dev/null
+# List hook scripts
+ls -la .trae/hooks/*.py 2>/dev/null
+```
 
-# Check for OMT markers (<!-- OMT:START --> is the canonical marker)
-grep -q "<!-- OMT:START -->" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" 2>/dev/null && echo "Has OMT config" || echo "Missing OMT config in CLAUDE.md"
+**Required hooks**:
+- `omt_core.py` — core orchestration hook (CRITICAL if missing)
+- `keyword_detector.py` — skill keyword routing
+- `session_start.py` — session context injection
+- `inject_context.py` — context injection
+- `agent_gate.py` — agent dispatch gate
+- `pre_tool_enforcer.py` — tool enforcement
 
-# Check CLAUDE.md (or deterministic companion) version marker and compare with latest installed plugin cache version
-node -e "const p=require('path'),f=require('fs'),h=require('os').homedir(),d=process.env.CLAUDE_CONFIG_DIR||p.join(h,'.claude');const base=p.join(d,'CLAUDE.md');let baseContent='';try{baseContent=f.readFileSync(base,'utf8')}catch{};let candidates=[base];let referenced='';const importMatch=baseContent.match(/CLAUDE-[^ )]*\\.md/);if(importMatch){referenced=p.join(d,importMatch[0]);candidates.push(referenced)}else{const defaultCompanion=p.join(d,'CLAUDE-omt.md');if(f.existsSync(defaultCompanion))candidates.push(defaultCompanion);try{const others=f.readdirSync(d).filter(n=>/^CLAUDE-.*\\.md$/i.test(n)).sort().map(n=>p.join(d,n));for(const o of others){if(candidates.includes(o)===false)candidates.push(o)}}catch{}};let claudeV='(missing)';let claudeSource='(none)';for(const file of candidates){try{const c=f.readFileSync(file,'utf8');const m=c.match(/<!--\\s*OMT:VERSION:([^\\s]+)\\s*-->/i);if(m){claudeV=m[1];claudeSource=file;break}}catch{}};if(claudeV==='(missing)'&&candidates.length>0){claudeV='(missing marker)';claudeSource='scanned deterministic CLAUDE sources';};let pluginV='(none)';try{const b=p.join(d,'plugins','cache','omt','oh-my-trae');const v=f.readdirSync(b).filter(x=>/^\\d/.test(x)).sort((a,c)=>a.localeCompare(c,void 0,{numeric:true}));pluginV=v.length?v[v.length-1]:'(none)';}catch{};console.log('CLAUDE.md OMT version:',claudeV);console.log('OMT version source:',claudeSource);console.log('Latest cached plugin version:',pluginV);if(claudeV==='(missing)'||claudeV==='(missing marker)'||pluginV==='(none)'){console.log('VERSION CHECK SKIPPED: missing CLAUDE marker or plugin cache')}else if(claudeV===pluginV){console.log('VERSION MATCH: CLAUDE and plugin cache are aligned')}else{console.log('VERSION DRIFT: CLAUDE.md and plugin versions differ')}"
+**Diagnosis**:
+- If `omt_core.py` missing: CRITICAL - core hook not installed (run `omt setup`)
+- If other hooks missing: WARN - partial installation
 
-# Check companion files for file-split pattern (e.g. CLAUDE-omt.md)
-find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -maxdepth 1 -type f -name 'CLAUDE-*.md' -print 2>/dev/null
-while IFS= read -r f; do
-  grep -q "<!-- OMT:START -->" "$f" 2>/dev/null && echo "Has OMT config in companion: $f"
-done < <(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -maxdepth 1 -type f -name 'CLAUDE-*.md' -print 2>/dev/null)
+### Step 4: Check Agents
 
-# Check if CLAUDE.md references a companion file
-grep -o "CLAUDE-[^ )]*\.md" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" 2>/dev/null
+```bash
+# Count agent definitions
+ls .trae/agents/*.md 2>/dev/null | wc -l
+```
+
+**Expected agents** (18 core agents):
+`analyst.md`, `architect.md`, `code-reviewer.md`, `code-simplifier.md`, `critic.md`, `debugger.md`, `designer.md`, `document-specialist.md`, `executor.md`, `explore.md`, `git-master.md`, `planner.md`, `qa-tester.md`, `scientist.md`, `security-reviewer.md`, `test-engineer.md`, `tracer.md`, `verifier.md`, `writer.md`
+
+**Diagnosis**:
+- If `.trae/agents/` missing: CRITICAL - no agents installed
+- If < 10 agents: WARN - incomplete agent set
+- If >= 18 agents: OK
+
+### Step 5: Check Skills
+
+```bash
+# Count skill directories
+ls -d .trae/skills/*/SKILL.md 2>/dev/null | wc -l
 ```
 
 **Diagnosis**:
-- If CLAUDE.md missing: CRITICAL - CLAUDE.md not configured
-- If `<!-- OMT:START -->` found in CLAUDE.md: OK
-- If `<!-- OMT:START -->` found in a companion file (e.g. `CLAUDE-omt.md`): OK - file-split pattern detected
-- If no OMT markers in CLAUDE.md or any companion file: WARN - outdated CLAUDE.md
-- If `OMT:VERSION` marker is missing from deterministic CLAUDE source scan (base + referenced companion): WARN - cannot verify CLAUDE.md freshness
-- If `CLAUDE.md OMT version` != `Latest cached plugin version`: WARN - version drift detected (run `omt update` or `omt setup`)
+- If `.trae/skills/` missing: CRITICAL - no skills installed
+- If < 20 skills: WARN - incomplete skill set
+- If >= 30 skills: OK
 
-### Step 5: Check Ralph Ruby Dependency
+### Step 6: Check Python Dependency
 
-Ralph workflows require Ruby. Check for Ruby explicitly so fresh installations get actionable guidance instead of a later opaque Ralph failure.
+Hooks are Python-based. Python3 must be available.
+
+```bash
+if command -v python3 >/dev/null 2>&1; then
+  echo "Python3: $(python3 --version 2>/dev/null | head -1)"
+else
+  echo "Python3: MISSING"
+  echo "Install Python 3.8+ before using OMT hooks."
+  echo "macOS: brew install python3"
+fi
+```
+
+**Diagnosis**:
+- If Python3 found: OK
+- If Python3 missing: CRITICAL - hooks will not execute
+
+### Step 7: Check Ruby Dependency (Ralph)
+
+Ralph workflows require Ruby.
 
 ```bash
 if command -v ruby >/dev/null 2>&1; then
   echo "Ruby for Ralph: $(ruby --version 2>/dev/null | head -1)"
 else
   echo "Ruby for Ralph: MISSING"
-  echo "Install Ruby before using Ralph. Ubuntu/Debian: sudo apt update && sudo apt install ruby-full"
   echo "macOS: brew install ruby"
 fi
 ```
 
 **Diagnosis**:
-- If Ruby is found: OK - Ralph dependency present
-- If Ruby is missing: WARN - Ralph workflows may fail until Ruby is installed
+- If Ruby found: OK - Ralph dependency present
+- If Ruby missing: WARN - Ralph workflows may fail
 
-### Step 6: Check for Stale Plugin Cache
+### Step 8: Check OMT State Directory
 
 ```bash
-# Count versions in cache (cross-platform)
-node -e "const p=require('path'),f=require('fs'),h=require('os').homedir(),d=process.env.CLAUDE_CONFIG_DIR||p.join(h,'.claude'),b=p.join(d,'plugins','cache','omt','oh-my-trae');try{const v=f.readdirSync(b).filter(x=>/^\d/.test(x));console.log(v.length+' version(s):',v.join(', '))}catch{console.log('0 versions')}"
+# Check if .omt/ state directory exists
+ls -la .omt/ 2>/dev/null
+ls -la .omt/state/ 2>/dev/null
 ```
 
 **Diagnosis**:
-- If > 1 version: WARN - multiple cached versions (cleanup recommended)
+- If `.omt/` missing: INFO - will be created on first use
+- If `.omt/state/` has stale state files: WARN - consider cleanup
 
-### Step 7: Check for Legacy Curl-Installed Content
+### Step 9: Check for Legacy Claude Code Remnants
 
-Check for legacy agents, commands, and skills installed via curl (before plugin system).
-**Important**: Only flag files whose names match actual plugin-provided names. Do NOT flag user's custom agents/commands/skills that are unrelated to OMT.
+Check if there are leftover Claude Code artifacts that indicate an incomplete migration.
 
 ```bash
-# Check for legacy agents directory
-ls -la "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/agents/ 2>/dev/null
-
-# Check for legacy commands directory
-ls -la "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/commands/ 2>/dev/null
-
-# Check for legacy skills directory
-ls -la "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/skills/ 2>/dev/null
+# Check for Claude-specific config in project
+ls -la .claude/ 2>/dev/null
+ls -la CLAUDE.md 2>/dev/null
 ```
 
 **Diagnosis**:
-- If `~/.claude/agents/` exists with files matching plugin agent names: WARN - legacy agents (now provided by plugin)
-- If `~/.claude/commands/` exists with files matching plugin command names: WARN - legacy commands (now provided by plugin)
-- If `~/.claude/skills/` exists with files matching plugin skill names: WARN - legacy skills (now provided by plugin)
-- If custom files exist that do NOT match plugin names: OK - these are user custom content, do not flag them
-
-**Known plugin agent names** (check agents/ for these):
-`architect.md`, `document-specialist.md`, `explore.md`, `executor.md`, `debugger.md`, `planner.md`, `analyst.md`, `critic.md`, `verifier.md`, `test-engineer.md`, `designer.md`, `writer.md`, `qa-tester.md`, `scientist.md`, `security-reviewer.md`, `code-reviewer.md`, `git-master.md`, `code-simplifier.md`
-
-**Known plugin skill names** (check skills/ for these):
-`ai-slop-cleaner`, `ask`, `autopilot`, `cancel`, `ccg`, `configure-notifications`, `deep-interview`, `deepinit`, `external-context`, `hud`, `skillify`, `learner`, `mcp-setup`, `omt-doctor`, `omt-setup`, `omt-teams`, `plan`, `project-session-manager`, `ralph`, `ralplan`, `release`, `sciomt`, `setup`, `skill`, `team`, `ultraqa`, `ultrawork`, `visual-verdict`, `writer-memory`
-
-**Known plugin command names** (check commands/ for these):
-`ultrawork.md`, `deepsearch.md`
+- If `.claude/` or `CLAUDE.md` exist alongside `.trae/`: INFO - dual config detected (may be intentional for cross-platform support)
 
 ---
 
@@ -149,15 +162,15 @@ After running all checks, output a report:
 
 | Check | Status | Details |
 |-------|--------|---------|
-| Plugin Version | OK/WARN/CRITICAL | ... |
-| Legacy Hooks (settings.json) | OK/CRITICAL | ... |
-| Legacy Scripts (~/.claude/hooks/) | OK/WARN | ... |
-| CLAUDE.md | OK/WARN/CRITICAL | ... |
-| Ralph Ruby Dependency | OK/WARN | ... |
-| Plugin Cache | OK/WARN | ... |
-| Legacy Agents (~/.claude/agents/) | OK/WARN | ... |
-| Legacy Commands (~/.claude/commands/) | OK/WARN | ... |
-| Legacy Skills (~/.claude/skills/) | OK/WARN | ... |
+| TRAE.md | OK/WARN/CRITICAL | ... |
+| hooks.json | OK/CRITICAL | ... |
+| Hook Scripts (.trae/hooks/) | OK/WARN/CRITICAL | ... |
+| Agents (.trae/agents/) | OK/WARN/CRITICAL | ... |
+| Skills (.trae/skills/) | OK/WARN/CRITICAL | ... |
+| Python3 | OK/CRITICAL | ... |
+| Ruby (Ralph) | OK/WARN | ... |
+| OMT State (.omt/) | OK/INFO | ... |
+| Legacy Claude Remnants | OK/INFO | ... |
 
 ### Issues Found
 1. [Issue description]
@@ -175,56 +188,45 @@ If issues found, ask user: "Would you like me to fix these issues automatically?
 
 If yes, apply fixes:
 
-### Fix: Legacy Hooks in settings.json
-Remove the `"hooks"` section from `${CLAUDE_CONFIG_DIR:-~/.claude}/settings.json` (keep other settings intact)
+### Fix: Missing TRAE.md
 
-### Fix: Legacy Bash Scripts
-```bash
-rm -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/hooks/keyword-detector.sh
-rm -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/hooks/persistent-mode.sh
-rm -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/hooks/session-start.sh
-rm -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/hooks/stop-continuation.sh
-```
+Run `omt setup` to generate `.trae/TRAE.md` from the current template.
 
-### Fix: Outdated Plugin
-```bash
-# Clear plugin cache (cross-platform)
-node -e "const p=require('path'),f=require('fs'),d=process.env.CLAUDE_CONFIG_DIR||p.join(require('os').homedir(),'.claude'),b=p.join(d,'plugins','cache','omt','oh-my-trae');try{f.rmSync(b,{recursive:true,force:true});console.log('Plugin cache cleared. Restart Claude Code to fetch latest version.')}catch{console.log('No plugin cache found')}"
-```
+### Fix: Missing hooks.json
 
-### Fix: Stale Cache (multiple versions)
-```bash
-# Keep only latest version (cross-platform)
-node -e "const p=require('path'),f=require('fs'),h=require('os').homedir(),d=process.env.CLAUDE_CONFIG_DIR||p.join(h,'.claude'),b=p.join(d,'plugins','cache','omt','oh-my-trae');try{const v=f.readdirSync(b).filter(x=>/^\d/.test(x)).sort((a,c)=>a.localeCompare(c,void 0,{numeric:true}));v.slice(0,-1).forEach(x=>f.rmSync(p.join(b,x),{recursive:true,force:true}));console.log('Removed',v.length-1,'old version(s)')}catch(e){console.log('No cache to clean')}"
-```
+Run `omt setup` to generate `.trae/hooks.json` with proper hook registrations.
 
-### Fix: Missing/Outdated CLAUDE.md
-Fetch latest from GitHub and write to `${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md`:
-```
-WebFetch(url: "https://raw.githubusercontent.com/Yeachan-Heo/oh-my-trae/main/docs/CLAUDE.md", prompt: "Return the complete raw markdown content exactly as-is")
-```
+### Fix: Missing Hook Scripts
 
-### Fix: Legacy Curl-Installed Content
+Run `omt setup` to copy hook scripts to `.trae/hooks/`.
 
-Remove legacy agents, commands, and skills directories (now provided by plugin):
+### Fix: Missing Agents
+
+Run `omt setup` to copy agent definitions to `.trae/agents/`.
+
+### Fix: Missing Python3
 
 ```bash
-# Backup first (optional - ask user)
-# mv "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/agents "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/agents.bak
-# mv "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/commands "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/commands.bak
-# mv "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/skills "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/skills.bak
+# macOS
+brew install python3
 
-# Or remove directly
-rm -rf "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/agents
-rm -rf "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/commands
-rm -rf "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/skills
+# Ubuntu/Debian
+sudo apt update && sudo apt install python3
 ```
 
-**Note**: Only remove if these contain oh-my-trae-related files. If user has custom agents/commands/skills, warn them and ask before removing.
+### Fix: Missing Ruby
+
+```bash
+# macOS
+brew install ruby
+
+# Ubuntu/Debian
+sudo apt update && sudo apt install ruby-full
+```
 
 ---
 
 ## Post-Fix
 
 After applying fixes, inform user:
-> Fixes applied. **Restart Claude Code** for changes to take effect.
+> Fixes applied. **Restart Trae IDE** for changes to take effect.
